@@ -1,0 +1,204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Valentine 💖</title>
+<style>
+  * { margin:0; padding:0; box-sizing:border-box; }
+  body { height:100vh; display:flex; align-items:center; justify-content:center; overflow:hidden; font-family:Arial, sans-serif; }
+
+  .app {
+    width:90%; max-width:420px; min-height:500px;
+    border-radius:28px;
+    box-shadow:0 20px 40px rgba(0,0,0,0.25);
+    padding:30px;
+    position:relative;
+    overflow:hidden;
+  }
+
+  .screen { display:none; animation:fade 0.6s ease; padding:20px; text-align:center; }
+  .screen.active { display:block; }
+
+  h1 { margin-bottom:20px; font-size:2.6rem; line-height:1.2; }
+  p { margin-bottom:20px; font-size:1.4rem; line-height:1.6; }
+
+  button {
+    border:none; padding:14px 28px; border-radius:30px; font-size:1.2rem; cursor:pointer;
+    margin-top:10px; transition: transform 0.2s, box-shadow 0.2s;
+  }
+  button:hover { transform:scale(1.1); box-shadow:0 0 15px #fff; }
+
+  .next-btn { background:#fff; color:#ff4d8d; }
+  .yes-btn { background:#fff; color:#ff2f7d; font-weight:bold; }
+  .no-btn { background:#ff2f7d; color:#fff; position:absolute; }
+
+  @keyframes fade { from{opacity:0; transform:scale(0.96);} to{opacity:1; transform:scale(1);} }
+
+  .float { position:fixed; bottom:-30px; animation:floatUp linear infinite; pointer-events:none; }
+  @keyframes floatUp { from{transform:translateY(0) rotate(0deg);opacity:1;} to{transform:translateY(-110vh) rotate(360deg);opacity:0;} }
+
+  .glitter { position:fixed; bottom:0; font-size:18px; animation:glitterRise 2s linear forwards; pointer-events:none; }
+  @keyframes glitterRise { 0%{opacity:1; transform:translateY(0) scale(1);} 100%{opacity:0; transform:translateY(-400px) scale(1.5);} }
+
+  .love-text { position:fixed; bottom:0; font-size:2rem; font-weight:bold; animation:loveRise 2s ease-out forwards; pointer-events:none; }
+  @keyframes loveRise { 0%{opacity:0; transform:translateY(0) scale(0.5);} 50%{opacity:1; transform:translateY(-150px) scale(1.2);} 100%{opacity:0; transform:translateY(-300px) scale(1);} }
+
+  .gif { position:absolute; width:80px; height:80px; pointer-events:none; }
+
+  /* Backgrounds per screen */
+  .screen1 { background:#ffa07a; } /* orange */
+  .screen2 { background:#fff176; } /* yellow */
+  .screen3 { background:#fffaf0; } /* cream-white */
+  .screen4 { background:linear-gradient(135deg,#87ceeb,#ff7eb3,#ffa07a); } /* gradient */
+</style>
+</head>
+<body>
+<audio id="music" src="romantic.mp3" loop></audio>
+<div class="app">
+
+  <!-- Screen 1: Opening -->
+  <div class="screen screen1 active" id="screen1">
+    <h1 id="screen1Text">Hey my love 💕</h1>
+    <p id="screen1Para">I’ve been smiling a lot lately… and somehow, you’re always the reason 🥰</p>
+    <p id="screen1Para2">Every day with you feels special… so I wanted to ask you something special too 💌<br><strong>my cutie pie 💖</strong></p>
+    <button class="next-btn" onclick="nextScreen(2,true)">Next ➡️</button>
+  </div>
+
+  <!-- Screen 2: Playful -->
+  <div class="screen screen2" id="screen2">
+    <h1 id="screen2Text">Warning ⚠️</h1>
+    <p id="screen2Para">Answering this question may lead to excessive happiness 😁😂💖🫵</p>
+    <button class="next-btn" onclick="nextScreen(3)">Next ➡️</button>
+  </div>
+
+  <!-- Screen 3: Big Question -->
+  <div class="screen screen3" id="screen3">
+    <h1 id="screen3Text">Will you be my Valentine this year… and every one after? 💕</h1>
+    <button class="yes-btn" onclick="yesClicked()">YES 💖</button>
+    <button class="no-btn" id="noBtn">NO 😅</button>
+  </div>
+
+  <!-- Screen 4: Celebration -->
+  <div class="screen screen4" id="screen4">
+    <h1 id="screen4Text">Yayyyy!!! 💃💖</h1>
+    <p id="screen4Para">I knew you’d say yes! You just made my heart so happy, my love 🥰<br>Thank you for being you — my favorite person, <strong>my cutie pie 💕</strong></p>
+    <p>I’m so lucky to call you mine 🌹✨</p>
+  </div>
+
+</div>
+
+<script>
+const music=document.getElementById("music");
+const noBtn=document.getElementById("noBtn");
+
+// Colors for text, avoiding background
+const screenColors = {
+  screen1: '#ffa07a', // orange
+  screen2: '#fff176', // yellow
+  screen3: '#fffaf0', // cream-white
+  screen4: '#87ceeb'  // gradient (approx)
+};
+
+// Text colors palette
+const textColors = ['#000000','#800080','#fffaf0','#87ceeb','#ff69b4','#ffb6c1','#5a3d00']; // purple included for readability
+
+// Random multi-color function avoiding bg color
+function randomColorText(id,bgColor){
+  const el=document.getElementById(id);
+  if(!el) return;
+  let text=el.innerText;
+  let newText='';
+  for(let c of text){
+    if(c===' '){ newText+=' '; continue; }
+    let color;
+    do { color=textColors[Math.floor(Math.random()*textColors.length)]; } while(color===bgColor);
+    newText+=`<span style="color:${color}">${c}</span>`;
+  }
+  el.innerHTML=newText;
+}
+
+// Apply fonts and color per screen
+function styleScreen(id,font,bgColor){
+  const el=document.getElementById(id);
+  el.style.fontFamily=font;
+  randomColorText(id,bgColor);
+}
+
+// Fonts per screen
+styleScreen('screen1Text','"Ⓣⓨⓟⓔ ⓢⓞⓜⓔⓣⓗⓘⓝⓖ ⓣⓞ ⓢⓣⓐⓡⓣ"', screenColors.screen1);
+styleScreen('screen1Para','"𝙏𝙮𝙥𝙚 𝙨𝙤𝙢𝙚𝙩𝙝𝙞𝙣𝙜 𝙩𝙤 𝙨𝙩𝙖𝙧𝙩"', screenColors.screen1);
+styleScreen('screen1Para2','"𝐓𝐲𝐩𝐞 𝐬𝐨𝐦𝐞𝐭𝐡𝐢𝐧𝐠 𝐭𝐨 𝐬𝐭𝐚𝐫𝐭"', screenColors.screen1);
+
+styleScreen('screen2Text','"✩░▒▓▆▅▃▂▁𝐓𝐲𝐩𝐞 𝐬𝐨𝐦𝐞𝐭𝐡𝐢𝐧𝐠 𝐭𝐨 𝐬𝐭𝐚𝐫𝐭▁▂▃▅▆▓▒░✩"', screenColors.screen2);
+styleScreen('screen2Para','"🆃🆈🅿🅴 🆂🅾🅼🅴🆃🅷🅸🅽🅶 🆃🅾 🆂🆃🅰🆁🆃"', screenColors.screen2);
+
+styleScreen('screen3Text','"𝐓𝐲𝐩𝐞 𝐬𝐨𝐦𝐞𝐭𝐡𝐢𝐧𝐠 𝐭𝐨 𝐬𝐭𝐚𝐫𝐭"', screenColors.screen3);
+styleScreen('screen4Text','"Ⓣⓨⓟⓔ ⓢⓞⓜⓔⓣ𝐇𝐈𝐍𝐆 ⓣⓞ ⓢⓣⓐⓡⓣ"', screenColors.screen4);
+styleScreen('screen4Para','#87ceeb');
+
+// Navigation
+function nextScreen(num,startMusic=false){
+  document.querySelector(".screen.active").classList.remove("active");
+  document.getElementById("screen"+num).classList.add("active");
+  if(startMusic){ music.volume=0.2; music.play(); }
+}
+
+// YES button
+function yesClicked(){
+  nextScreen(4);
+  music.volume=0.65;
+  startCelebration();
+}
+
+// Runaway NO button
+function moveNoButton(){
+  const x=Math.random()*250;
+  const y=Math.random()*300+100;
+  noBtn.style.left=x+'px';
+  noBtn.style.top=y+'px';
+}
+noBtn.addEventListener("mouseover",moveNoButton);
+noBtn.addEventListener("click",moveNoButton);
+noBtn.addEventListener("touchstart",moveNoButton);
+
+// Celebration
+function startCelebration(){
+  const emojis=["💖","💘","💝","💞","💌","💕","🌹","🌸","🌺","✨","🎊","🎉"];
+  const loveTexts=["I LOVE YOU","I LOVE YOU","I LOVE YOU","I LOVE YOU"];
+  setInterval(()=>{
+    // Emojis + flowers
+    const item=document.createElement("div");
+    item.className="float";
+    item.innerText=emojis[Math.floor(Math.random()*emojis.length)];
+    item.style.left=Math.random()*100+'vw';
+    item.style.fontSize=Math.random()*28+24+'px';
+    item.style.animationDuration=(Math.random()*2+3)+'s';
+    item.style.opacity=Math.random()*0.7+0.3;
+    document.body.appendChild(item);
+    setTimeout(()=>item.remove(),5000);
+
+    // Glitter
+    const g=document.createElement("div");
+    g.className="glitter";
+    g.innerText='✨';
+    g.style.left=Math.random()*100+'vw';
+    g.style.fontSize=Math.random()*14+14+'px';
+    document.body.appendChild(g);
+    setTimeout(()=>g.remove(),2000);
+
+    // I LOVE YOU pop
+    const l=document.createElement("div");
+    l.className="love-text";
+    l.innerText=loveTexts[Math.floor(Math.random()*loveTexts.length)];
+    l.style.left=Math.random()*80+'vw';
+    const color=textColors[Math.floor(Math.random()*textColors.length)];
+    l.style.color=color;
+    document.body.appendChild(l);
+    setTimeout(()=>l.remove(),2000);
+
+  },200);
+}
+</script>
+</body>
+</html>
